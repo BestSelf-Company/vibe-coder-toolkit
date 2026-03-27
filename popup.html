@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Coder Toolkit</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Mono', monospace;
+      background: #0d0d0d;
+      color: #e2e8f0;
+      width: 360px;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .header {
+      background: #111;
+      border-bottom: 1px solid #1e1e1e;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-link {
+      font-size: 11px;
+      color: #7c3aed;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .brand-link:hover { color: #a78bfa; }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: #0d0d0d;
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: #1e1e1e;
+      color: #e2e8f0;
+    }
+
+    .tab:hover:not(.active) { color: #888; }
+
+    .panel { display: none; padding: 14px 16px 16px; }
+    .panel.active { display: block; }
+
+    /* TOOLS TAB */
+    .tool-group { margin-bottom: 18px; }
+    .tool-group-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: #c7d2fe;
+      background: #111;
+      margin-bottom: 4px;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .tool-item:hover {
+      background: #1a1a2e;
+      border-color: #2d2d5e;
+      color: #e2e8f0;
+    }
+
+    .tool-emoji { font-size: 14px; flex-shrink: 0; }
+
+    .tool-info { flex: 1; min-width: 0; }
+    .tool-name { font-size: 13px; font-weight: 600; }
+    .tool-desc { font-size: 11px; color: #6b7280; margin-top: 1px; }
+
+    .tool-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .badge-hot { background: #7c3aed22; color: #a78bfa; }
+    .badge-free { background: #05966922; color: #34d399; }
+
+    /* PROMPTS TAB */
+    .prompt-category { margin-bottom: 16px; }
+    .prompt-cat-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .prompt-item {
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 6px;
+      padding: 9px 10px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .prompt-item:hover { border-color: #7c3aed66; background: #1a1a2e; }
+
+    .prompt-text {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    .copy-hint {
+      font-size: 10px;
+      color: #374151;
+      margin-top: 3px;
+    }
+
+    .prompt-item:hover .copy-hint { color: #7c3aed; }
+
+    .copied-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 10px;
+      color: #34d399;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .prompt-item.copied .copied-badge { opacity: 1; }
+
+    /* BUILD IDEA TAB */
+    .idea-card {
+      background: linear-gradient(135deg, #1a0533, #0d1a33);
+      border: 1px solid #2d1f4e;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .idea-type {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .idea-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .idea-desc {
+      font-size: 12px;
+      color: #8b9ab8;
+      line-height: 1.6;
+    }
+
+    .idea-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .idea-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: #1e1e1e;
+      color: #6b7280;
+    }
+
+    .new-idea-btn {
+      width: 100%;
+      background: #7c3aed;
+      border: none;
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: background 0.15s;
+    }
+
+    .new-idea-btn:hover { background: #6d28d9; }
+
+    .footer-bar {
+      border-top: 1px solid #1e1e1e;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .footer-bar span { font-size: 11px; color: #374151; }
+    .footer-bar a {
+      font-size: 11px;
+      color: #7c3aed;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-bar a:hover { color: #a78bfa; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">Vibe Coder Toolkit</span>
+      </div>
+      <a href="https://founder.codes" target="_blank" class="brand-link">founder.codes →</a>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="prompts">Prompts</button>
+      <button class="tab" data-tab="ideas">Build Ideas</button>
+    </div>
+  </div>
+
+  <!-- TOOLS PANEL -->
+  <div class="panel active" id="panel-tools">
+    <div class="tool-group">
+      <div class="tool-group-label">AI Coding Assistants</div>
+      <a href="https://cursor.com" target="_blank" class="tool-item">
+        <span class="tool-emoji">🖱️</span>
+        <div class="tool-info">
+          <div class="tool-name">Cursor</div>
+          <div class="tool-desc">The AI-first code editor. Think in prompts.</div>
+        </div>
+        <span class="tool-badge badge-hot">HOT</span>
+      </a>
+      <a href="https://claude.ai" target="_blank" class="tool-item">
+        <span class="tool-emoji">🧠</span>
+        <div class="tool-info">
+          <div class="tool-name">Claude</div>
+          <div class="tool-desc">Best for reasoning, architecture, and long context.</div>
+        </div>
+      </a>
+      <a href="https://platform.openai.com/codex" target="_blank" class="tool-item">
+        <span class="tool-emoji">⚡</span>
+        <div class="tool-info">
+          <div class="tool-name">OpenAI Codex</div>
+          <div class="tool-desc">CLI agent for autonomous coding tasks.</div>
+        </div>
+      </a>
+      <a href="https://github.com/features/copilot" target="_blank" class="tool-item">
+        <span class="tool-emoji">🤖</span>
+        <div class="tool-info">
+          <div class="tool-name">GitHub Copilot</div>
+          <div class="tool-desc">In-editor autocomplete and chat.</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="tool-group">
+      <div class="tool-group-label">Full-Stack Builders</div>
+      <a href="https://lovable.dev" target="_blank" class="tool-item">
+        <span class="tool-emoji">💜</span>
+        <div class="tool-info">
+          <div class="tool-name">Lovable</div>
+          <div class="tool-desc">Describe → deploy. Full apps from prompts.</div>
+        </div>
+        <span class="tool-badge badge-hot">HOT</span>
+      </a>
+      <a href="https://bolt.new" target="_blank" class="tool-item">
+        <span class="tool-emoji">⚡</span>
+        <div class="tool-info">
+          <div class="tool-name">Bolt.new</div>
+          <div class="tool-desc">Instant fullstack apps in the browser.</div>
+        </div>
+      </a>
+      <a href="https://replit.com" target="_blank" class="tool-item">
+        <span class="tool-emoji">🔁</span>
+        <div class="tool-info">
+          <div class="tool-name">Replit</div>
+          <div class="tool-desc">Deploy apps with AI, no local setup.</div>
+        </div>
+      </a>
+      <a href="https://v0.dev" target="_blank" class="tool-item">
+        <span class="tool-emoji">🎨</span>
+        <div class="tool-info">
+          <div class="tool-name">v0 by Vercel</div>
+          <div class="tool-desc">Generate UI components with AI.</div>
+        </div>
+        <span class="tool-badge badge-free">FREE</span>
+      </a>
+    </div>
+
+    <div class="tool-group">
+      <div class="tool-group-label">Deploy & Backend</div>
+      <a href="https://vercel.com" target="_blank" class="tool-item">
+        <span class="tool-emoji">▲</span>
+        <div class="tool-info">
+          <div class="tool-name">Vercel</div>
+          <div class="tool-desc">Instant deploys. Free tier generous.</div>
+        </div>
+        <span class="tool-badge badge-free">FREE</span>
+      </a>
+      <a href="https://supabase.com" target="_blank" class="tool-item">
+        <span class="tool-emoji">🟢</span>
+        <div class="tool-info">
+          <div class="tool-name">Supabase</div>
+          <div class="tool-desc">Open-source Firebase. DB + auth + storage.</div>
+        </div>
+        <span class="tool-badge badge-free">FREE</span>
+      </a>
+      <a href="https://railway.app" target="_blank" class="tool-item">
+        <span class="tool-emoji">🚂</span>
+        <div class="tool-info">
+          <div class="tool-name">Railway</div>
+          <div class="tool-desc">Deploy backends in seconds. Dead simple.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- PROMPTS PANEL -->
+  <div class="panel" id="panel-prompts">
+    <div class="prompt-category">
+      <div class="prompt-cat-label">Kickstart a Project</div>
+      <div class="prompt-item" data-prompt="Build a [type] app for [target user] that helps them [core job to be done]. Use [stack]. Start with the MVP — only what's needed to validate the idea. No auth yet.">
+        <div class="prompt-text">Build a [type] app for [target user] that helps them [core job to be done]. Use [stack]. Start with the MVP — only what's needed to validate.</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+      <div class="prompt-item" data-prompt="I want to build [idea]. What's the fastest way to ship a working v1 using AI tools? Give me: stack recommendation, first 3 steps, and biggest risk to avoid.">
+        <div class="prompt-text">I want to build [idea]. What's the fastest way to ship a working v1 using AI tools? Stack + first 3 steps + biggest risk.</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="prompt-cat-label">Unstick Yourself</div>
+      <div class="prompt-item" data-prompt="I'm stuck on this bug: [describe the problem]. Here's the relevant code: [paste code]. What's the most likely cause and how do I fix it?">
+        <div class="prompt-text">I'm stuck on this bug: [describe]. Here's the code: [paste]. What's the most likely cause and fix?</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+      <div class="prompt-item" data-prompt="Refactor this code to be cleaner and more maintainable. Keep the same functionality. Explain what you changed and why: [paste code]">
+        <div class="prompt-text">Refactor this code to be cleaner and maintainable. Same functionality. Explain changes: [paste code]</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+      <div class="prompt-item" data-prompt="Write a complete test suite for this function. Cover: happy path, edge cases, and error states. Use [Jest/Vitest/pytest]: [paste function]">
+        <div class="prompt-text">Write a complete test suite for this function. Happy path + edge cases + error states. Use [Jest/Vitest]: [paste]</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="prompt-cat-label">Ship Faster</div>
+      <div class="prompt-item" data-prompt="Write a landing page for [product]. Target audience: [audience]. Core value prop: [value prop]. Include: headline, subheadline, 3 benefit bullets, social proof placeholder, and CTA. Make it conversion-focused.">
+        <div class="prompt-text">Write a landing page for [product] for [audience]. Value prop: [value]. Headline + benefits + CTA. Conversion-focused.</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+      <div class="prompt-item" data-prompt="Create a minimal API in [language/framework] that does [functionality]. Include error handling, basic auth, and rate limiting. Production-ready but simple.">
+        <div class="prompt-text">Create a minimal API in [language] that does [functionality]. Error handling + auth + rate limiting. Simple, production-ready.</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+      <div class="prompt-item" data-prompt="I'm building [project]. Here's what I have: [describe current state]. What are the 3 most important things I should build next to maximize user value? Prioritize by impact.">
+        <div class="prompt-text">I'm building [project]. Current state: [describe]. What are the 3 highest-impact things to build next?</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="prompt-cat-label">Validate Before Building</div>
+      <div class="prompt-item" data-prompt="I want to validate [idea] before building it. Give me: 3 ways to test demand in 48 hours without writing code, the fastest signal that tells me this is worth building, and the #1 reason this idea fails.">
+        <div class="prompt-text">Validate [idea] before building: 3 ways to test demand in 48 hours, fastest signal it's worth building, #1 failure mode.</div>
+        <div class="copy-hint">Click to copy</div>
+        <span class="copied-badge">Copied!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILD IDEAS PANEL -->
+  <div class="panel" id="panel-ideas">
+    <div class="idea-card" id="idea-card">
+      <div class="idea-type" id="idea-type">Loading…</div>
+      <div class="idea-title" id="idea-title">Getting today's build idea…</div>
+      <div class="idea-desc" id="idea-desc"></div>
+      <div class="idea-tags" id="idea-tags"></div>
+    </div>
+    <button class="new-idea-btn" id="new-idea-btn">⚡ New Build Idea</button>
+  </div>
+
+  <div class="footer-bar">
+    <span>More tools and guides at</span>
+    <a href="https://founder.codes" target="_blank">founder.codes</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
